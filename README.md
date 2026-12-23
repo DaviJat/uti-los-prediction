@@ -1,5 +1,7 @@
 # Predição do Tempo de Permanência em UTI com Aprendizado de Máquina
 
+**Português** | [English](README.en.md)
+
 Projeto de Iniciação Científica (PVIC) da Universidade Estadual de Feira de Santana (UEFS), realizado entre setembro de 2024 e agosto de 2025 por Davi Jatobá Galdino, com orientação de Tiago Amador Coelho.
 
 O projeto estima, em dias, quanto tempo um paciente adulto permanece na UTI (*Length of Stay*, LOS), a partir dos dados de admissão e das primeiras 24 horas de monitoramento. Os dados vêm da MIMIC-III v1.4, e o modelo final usa LightGBM.
