@@ -95,6 +95,6 @@ A tabela `CHARTEVENTS` tem cerca de 33 GB e é lida em partes. O projeto foi des
 - Hempel, L., Sadeghi, S., & Kirsten, T. (2023). Prediction of intensive care unit length of stay in the MIMIC-IV dataset. *Applied Sciences*, 13(12), 6930.
 - Cummings, D. (2018). Predicting hospital length-of-stay at time of admission. *Towards Data Science*.
 
-## Licença
+## Dados
 
-O código está disponível sob a licença [MIT](LICENSE). Os dados da MIMIC-III seguem os termos de uso da PhysioNet.
+Os dados da MIMIC-III seguem os termos de uso da PhysioNet.
