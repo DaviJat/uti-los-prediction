@@ -1,68 +1,64 @@
-# Predicting ICU Length of Stay with Machine Learning
+# Predição do Tempo de Permanência em UTI com Aprendizado de Máquina
 
-**English** | [Português](README.pt-BR.md)
+Projeto de Iniciação Científica (PVIC) da Universidade Estadual de Feira de Santana (UEFS), realizado entre setembro de 2024 e agosto de 2025 por Davi Jatobá Galdino, com orientação de Tiago Amador Coelho.
 
-Undergraduate research project at the State University of Feira de Santana (UEFS), Brazil, carried out from September 2024 to August 2025 by Davi Jatobá Galdino, supervised by Tiago Amador Coelho.
+O projeto estima, em dias, quanto tempo um paciente adulto permanece na UTI (*Length of Stay*, LOS), a partir dos dados de admissão e das primeiras 24 horas de monitoramento. Os dados vêm da MIMIC-III v1.4, e o modelo final usa LightGBM.
 
-The project estimates how many days an adult patient stays in the intensive care unit (length of stay, LOS), using admission data and the first 24 hours of monitoring. The data comes from MIMIC-III v1.4, and the final model uses LightGBM.
+## Resultados
 
-It won **2nd place in Exact Sciences** at the university's undergraduate research conference (XXIX SEMIC, 2025).
+Desempenho do modelo final, com 70% das internações para treino e 30% para teste:
 
-## Results
-
-Performance of the final model, with 70% of the stays for training and 30% for testing:
-
-| Set | R² | RMSE (days) |
+| Conjunto | R² | RMSE (dias) |
 | --- | --- | --- |
-| Training | 0.79 | 1.58 |
-| Test | 0.42 | 2.57 |
+| Treino | 0,79 | 1,58 |
+| Teste | 0,42 | 2,57 |
 
-On the test set, the model explains about 42% of the variation in length of stay. The gap between training and test suggests some overfitting.
+No teste, o modelo explica cerca de 42% da variação do tempo de permanência. A diferença entre treino e teste sugere algum grau de *overfitting*.
 
-### Comparing algorithms and time windows
+### Comparação entre algoritmos e janelas de tempo
 
-Before the final model, LightGBM, XGBoost and Random Forest were compared using data from 24, 36, 48, 72 and 96 hours, and from the whole stay. LightGBM had the best result in every window. The chart labels are in Portuguese.
+Antes do modelo final, foram comparados LightGBM, XGBoost e Random Forest com dados de 24, 36, 48, 72 e 96 horas e de toda a internação. O LightGBM teve o melhor resultado em todas as janelas.
 
-| R² on the test set | RMSE on the test set |
+| R² no teste | RMSE no teste |
 | --- | --- |
-| ![R² by time window](docs/figuras/r2_por_janela.png) | ![RMSE by time window](docs/figuras/rmse_por_janela.png) |
+| ![R² por janela de tempo](docs/figuras/r2_por_janela.png) | ![RMSE por janela de tempo](docs/figuras/rmse_por_janela.png) |
 
-Performance improves as more hours are collected. The final model uses the 24-hour window to allow an early prediction.
+O desempenho melhora conforme aumenta o tempo de coleta. O modelo final usa a janela de 24 horas para permitir uma predição antecipada.
 
-The notebooks in this repository reproduce only the final model. The experiments with other algorithms and windows are not included.
+Os notebooks deste repositório reproduzem apenas o modelo final. Os experimentos com os outros algoritmos e janelas não estão incluídos.
 
-## Method
+## Método
 
-1. **Stay selection:** only adults who survived the hospital admission and stayed 1 to 21 days in the ICU. Of the 61,532 stays in the database, 38,824 remain.
-2. **Admission data:** admission type, first ICU unit and number of diagnoses per ICD-9 group.
-3. **Monitoring data:** numeric measurements from the first 24 hours, excluding records with errors, warnings or interruptions. Each measurement is summarized by its mean, normalized with a z-score, and its standard deviation.
-4. **Feature selection:** the top 5% of features, ranked by a LightGBM model with default parameters.
-5. **Final model:** LightGBM tuned with `GridSearchCV` and 3-fold cross-validation.
+1. **Seleção das internações:** ficam apenas adultos, sem óbito na internação hospitalar e com permanência de 1 a 21 dias na UTI. Das 61.532 internações da base, restam 38.824.
+2. **Dados de admissão:** tipo de admissão, primeira unidade de UTI e quantidade de diagnósticos por grupo da CID-9.
+3. **Dados de monitoramento:** medições numéricas das primeiras 24 horas, sem registros com erro, alerta ou interrupção. Cada medição é resumida pela média, normalizada por *z-score*, e pelo desvio padrão.
+4. **Seleção de atributos:** ficam os 5% mais importantes, segundo um LightGBM com parâmetros padrão.
+5. **Modelo final:** LightGBM ajustado com `GridSearchCV` e validação cruzada de 3 partes.
 
-## Challenges and future work
+## Dificuldades e trabalhos futuros
 
-- Length of stay depends on many factors, and results vary with the patient group, the duration of the stay and the collection window.
-- Hardware limits restricted some tests, such as KNN imputation and larger hyperparameter searches.
-- Future work could add other databases, analyze each feature in more depth and test more data processing techniques.
+- O tempo de permanência depende de muitos fatores, e os resultados variam conforme o grupo de pacientes, a duração da internação e a janela de coleta.
+- As restrições de hardware limitaram alguns testes, como o preenchimento de dados com KNN e buscas maiores de hiperparâmetros.
+- Trabalhos futuros podem integrar outras bases, analisar melhor cada atributo e testar mais técnicas de tratamento dos dados.
 
-## Project structure
+## Estrutura
 
 ```text
 .
 ├── icu-admissions/
-│   └── data-preprocessing.ipynb   # 1. Stay selection and admission data
+│   └── data-preprocessing.ipynb   # 1. Seleção das internações e dados de admissão
 ├── chartevents/
-│   └── data_preprocessing.ipynb   # 2. Monitoring data, features and selection
-├── model_create.ipynb             # 3. Tuning and evaluation of the final model
-├── docs/figuras/                  # Result charts
-└── data/                          # MIMIC-III files (not versioned)
+│   └── data_preprocessing.ipynb   # 2. Monitoramento, atributos e seleção
+├── model_create.ipynb             # 3. Ajuste e avaliação do modelo final
+├── docs/figuras/                  # Gráficos de resultados
+└── data/                          # Arquivos da MIMIC-III (não versionados)
 ```
 
-## How to run
+## Como executar
 
-### 1. Get the data
+### 1. Obter os dados
 
-Access to MIMIC-III is restricted, and the data is not distributed in this repository. Request access to [MIMIC-III v1.4 on PhysioNet](https://physionet.org/content/mimiciii/1.4/) and place these files, uncompressed, in the `data/` folder:
+A MIMIC-III tem acesso controlado e não é distribuída neste repositório. Solicite o acesso à [MIMIC-III v1.4 na PhysioNet](https://physionet.org/content/mimiciii/1.4/) e coloque estes arquivos, descompactados, na pasta `data/`:
 
 ```text
 ADMISSIONS.csv
@@ -72,9 +68,9 @@ ICUSTAYS.csv
 PATIENTS.csv
 ```
 
-Do not commit files with patient data, including the ones generated by the notebooks.
+Não versione arquivos com dados de pacientes, nem os gerados pelos notebooks.
 
-### 2. Create the environment
+### 2. Criar o ambiente
 
 ```bash
 conda create -n uti-los python=3.13
@@ -82,23 +78,23 @@ conda activate uti-los
 pip install "pandas<3" scikit-learn lightgbm scipy jupyter
 ```
 
-### 3. Run the notebooks
+### 3. Executar os notebooks
 
-Run them in this order, since each one uses the file generated by the previous one:
+Execute nesta ordem, pois cada um usa o arquivo gerado pelo anterior:
 
 1. `icu-admissions/data-preprocessing.ipynb`
 2. `chartevents/data_preprocessing.ipynb`
 3. `model_create.ipynb`
 
-The `CHARTEVENTS` table is about 33 GB and is read in chunks. The project was developed on a laptop with 16 GB of RAM.
+A tabela `CHARTEVENTS` tem cerca de 33 GB e é lida em partes. O projeto foi desenvolvido em um notebook com 16 GB de RAM.
 
-## References
+## Referências
 
 - Johnson, A. E. W. et al. (2016). MIMIC-III, a freely accessible critical care database. *Scientific Data*, 3, 160035.
 - Ke, G. et al. (2017). LightGBM: A highly efficient gradient boosting decision tree. *Advances in Neural Information Processing Systems*, 30.
 - Hempel, L., Sadeghi, S., & Kirsten, T. (2023). Prediction of intensive care unit length of stay in the MIMIC-IV dataset. *Applied Sciences*, 13(12), 6930.
 - Cummings, D. (2018). Predicting hospital length-of-stay at time of admission. *Towards Data Science*.
 
-## Data
+## Dados
 
-MIMIC-III data is subject to the PhysioNet terms of use.
+Os dados da MIMIC-III seguem os termos de uso da PhysioNet.
